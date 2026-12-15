@@ -62,7 +62,7 @@ cd hardware/pcb
 kicad-cli pcb export gerbers --no-protel-ext --subtract-soldermask -o gerbers/ nam-pedal-diy.kicad_pcb
 kicad-cli pcb export drill --format excellon --excellon-separate-th --generate-map --map-format pdf -o gerbers/ nam-pedal-diy.kicad_pcb
 kicad-cli sch export pdf -o schematic.pdf nam-pedal-diy.kicad_sch
-kicad-cli sch export bom --fields 'Reference,Value,Footprint,${QUANTITY}' --labels 'Reference,Value,Footprint,Qty' --group-by Value,Footprint -o bom-kicad.csv nam-pedal-diy.kicad_sch
+kicad-cli sch export bom --fields 'Reference,Value,Footprint,${QUANTITY},${DNP}' --labels 'Reference,Value,Footprint,Qty,DNP' --group-by 'Value,Footprint,${DNP}' -o bom-kicad.csv nam-pedal-diy.kicad_sch
 ```
 
 ### Off-board wiring
