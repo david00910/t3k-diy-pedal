@@ -16,24 +16,30 @@ namespace t3k_pedal {
 // interface this is a user setting (max input level at minimum gain); on the
 // T3K Pedal the whole analog path is known, so it is a constant.
 //
-// Derivation (hardware/pcb schematic, Daisy Seed3 datasheet v2.1.0, TI
+// Derivation (hardware/pcb schematic v1.1, Daisy Seed3 datasheet v2.1.0, TI
 // TAC5242 datasheet):
-//   jack -> C2/R1 -> 2.5 V bias (R2/R3) -> U1A TL072 unity buffer
-//        -> RV7 10k trimmer (fully up: unity) -> Seed3 AUDIO_IN_1
+//   jack -> C2 100n / R1 1k -> 3.95 V VREF bias (R2 1M)
+//        -> U1A TLC2272 unity buffer (VCC ≈ 8.7 V)
+//        -> C12 10u -> PAD: R16 1k series, R17 1k + JP1 to GND (R21 100k DC path)
+//        -> Seed3 AUDIO_IN_1
 //        -> TAC5242, pin-strapped single-ended AC-coupled (MD5=1, MD4=0):
 //           full scale = 1.0 Vrms  ("0 dBFS @ 1 Vrms" in the Seed3 datasheet)
-//   0 dBFS = 1.0 Vrms at the jack = 20·log10(1.0 / 0.775) = +2.2 dBu
+//           = 20·log10(1.0 / 0.775) = +2.2 dBu at AUDIO_IN_1
+//   0 dBFS at the jack = 2.2 dBu + PAD attenuation
+//     JP1 closed: 6.2..6.9 dB, depending on the Seed3 input impedance
+//                 (≈ 5 kΩ gives 6.9 dB)          -> 8.4..9.1 dBu
+//     JP1 open:   0.4..1.7 dB                    -> 2.6..3.9 dBu
 //
-// Assumes RV7 fully up. Every dB RV7 is backed off raises this value by a dB
-// (the captures then get hit that much softer than calibrated).
+// 9.1 assumes JP1 closed and is provisional: replace it with the measured
+// value after calibration (docs/SPEC.md §11). The firmware cannot sense JP1.
 //
-// Headroom note: U1A runs from the single +5 V rail, so the analog path
-// clips at roughly ±1 V peak (≈ 0.7 Vrms, −1 dBu), about 3 dB *below*
-// converter full scale. RV7 sits after the buffer and does not recover that.
-constexpr float kInputLevelDbu = 2.2f;
+// Headroom note: U1A is clean to ~3.5 V peak at the jack, above converter
+// full scale with JP1 closed, so the converter (and the clip LED) clips first.
+constexpr float kInputLevelDbu = 9.1f;
 
-// The output side is the mirror image: TAC5242 single-ended line-out,
-// 0 dBFS = 1.0 Vrms -> U1B unity buffer -> jack. Same number.
+// The output side: TAC5242 single-ended line-out, 0 dBFS = 1.0 Vrms
+// -> R18 3k3 (C14 not fitted) -> C4 -> U1B unity buffer -> R7/C5 -> jack.
+// Unity gain, so the same number.
 constexpr float kOutputLevelDbu = 2.2f;
 
 class T3kPedal {
