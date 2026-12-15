@@ -79,7 +79,7 @@ Off-board wiring is fourteen wires (jacks, DC, footswitch, rotary); pads are lab
 | OUTPUT | Output level, 0 to 1×. |
 | LOW, MID, HIGH | Three-band EQ, same curves as the plugin: low ±20 dB, mid ±15 dB, high ±10 dB. Noon is flat. |
 | Rotary selector | Selects preset 1 to 4. The LED at the selected position lights. |
-| Input trimmer (RV7, internal) | Analog attenuator ahead of the converter. Fully up is unity (the calibrated position, see below); back it off for hot pickups or a boost in front. |
+| Input pad (JP1, internal jumper) | Fixed ≈ 6.5 dB attenuator ahead of the converter. Fitted is the calibrated position (see below); without it the converter clips 5–6 dB earlier and calibrated captures are hit that much harder. |
 | USB-C | Companion app connection for presets and firmware. |
 
 ## Gain staging
@@ -89,13 +89,14 @@ does, except that the plugin's *Calibration* setting is a constant here: the who
 
 **Input calibration.** A capture with [calibration data](https://www.tone3000.com/guides/nam-calibration) stores
 the level its creator hit the gear with (`input_level_dbu`: the dBu at the gear for 0 dBFS). The pedal's own
-figure is **+2.2 dBu**: with RV7 fully up, the input jack feeds a unity buffer straight into the Daisy Seed3's
-converter (TI TAC5242, single-ended, 1.0 Vrms full scale), so 0 dBFS = 1.0 Vrms = +2.2 dBu at the jack. Each NAM
-block is fed with `2.2 − input_level_dbu` dB of gain, and a calibrated capture responds exactly as the real gear
-did to the same guitar. Captures without the data pass at unity. INPUT still adds ±6 dB on top; noon is calibrated.
+figure is **+9.1 dBu**: the input jack feeds a unity buffer, then a fixed pad (R16/R17 with JP1 fitted, ≈ 6.9 dB
+into the Seed3's ≈ 5 kΩ input) into the Daisy Seed3's converter (TI TAC5242, single-ended, 1.0 Vrms full scale).
+0 dBFS = 1.0 Vrms = +2.2 dBu at the converter, +9.1 dBu at the jack. The figure is provisional until it is measured
+on a built pedal (`kInputLevelDbu` in `t3k_pedal.h`). Each NAM block is fed with `9.1 − input_level_dbu` dB of
+gain, and a calibrated capture responds exactly as the real gear did to the same guitar. Captures without the data pass at unity. INPUT still adds ±6 dB on top; noon is calibrated.
 
 **Calibrated hand-off.** When block 1 drives a second capture and carries `output_level_dbu`, its output is
-scaled by `output_level_dbu − 2.2` dB instead of being normalized, and block 2's input calibration then lands on
+scaled by `output_level_dbu − 9.1` dB instead of being normalized, and block 2's input calibration then lands on
 the true level of plugging device A into device B (a pedal capture pushes an amp capture as hard as the real pedal
 did). Without the data, block 1 is loudness-normalized like a last block.
 
@@ -115,10 +116,9 @@ Both converters (the app and `pack_models.py` / `nam2namb`) take a capture's met
 `.nam` file, which is where TONE3000 writes loudness and the calibration levels (per-submodel metadata is
 deprecated and ignored). A `make LOGGING=1` build prints every staging decision at preset load.
 
-Analog headroom note: the TL072 input buffer runs from the pedal's single +5 V rail and clips at roughly ±1 V peak
-(≈ −1 dBu), about 3 dB below converter full scale. RV7 sits after the buffer, so it protects the converter, not
-the buffer; a very hot signal (active pickups, a boost in front) can clip the analog stage before the PWR LED
-flashes.
+Analog headroom note: the TLC2272 input buffer runs from the ≈ 8.7 V rail (after the reverse-polarity diode) with
+its bias at 3.95 V, and stays clean to about 3.5 V peak at the jack. With JP1 fitted the converter clips first, at
+about 3.1 V peak, so the PWR LED flashes before the analog stage distorts. The margin is only about 1 dB.
 
 ## Performance
 
@@ -261,7 +261,7 @@ Both work in LOGGING and non-LOGGING builds.
 | `no preset bank at 0x90600000` / `preset is empty` | No presets loaded yet, or the rotary points at an empty slot | Load presets with the app or `pack_models.py`; check the rotary wiring |
 | `libDaisy not found at libDaisy` / `fatal error: nam_a2lite.h: No such file` | Submodules not checked out | `git submodule update --init --recursive` |
 | `make program-dfu` fails with "No DFU capable USB device" | Pedal not in bootloader mode | Tap RESET then BOOT while the LED breathes, or use `PORT=` |
-| PWR LED flashes constantly | Input clipping | Lower INPUT, or back off the internal trimmer RV7 for hot pickups |
+| PWR LED flashes constantly | Clipping at the converter input or at the output | Check that JP1 is fitted (input clipping then starts at about +9 dBu at the jack); lower OUTPUT |
 
 ## About
 
