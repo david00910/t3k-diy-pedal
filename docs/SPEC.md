@@ -6,6 +6,14 @@
 >
 > Állapot: **v1.1, szimulációval ellenőrizve, még nincs megépítve.** Dátum: 2026-12-15.
 > Vizuális kapcsolási rajz (ember számára): https://claude.ai/artifact/ErkLDmJ6SSPqFAoCLoPqPW
+>
+> **Errata (2026-12-15, a KiCad-munka előtti átnézés alapján):**
+> 1. A referenciában C1 a jacknél van (`IN` – `GND`, C2 előtt), nem R1 után. A v1.1 áthelyezi `U1A_INP`-re: ez új, 10. változtatás, a BOM-ban „módosult (bekötés)”.
+> 2. C9 a referenciában a +5V-on volt, most `VCC`-n van: BOM-állapota „módosult (bekötés)”.
+> 3. A. függelék `values`: A1, C3, C10, C11 kikerült, mert a referencia értékmezőit (`Electrosmith_Daisy_Seed_Rev4`, `100u`) nem írjuk át. Ami nincs a `values`-ban, annak az értéke a referencia-netlistával egyezzen. JP1 értéke `Jumper_2_Open` (`Jumper:Jumper_2_Open` szimbólum), C14 értéke `1n5`, a DNP a KiCad DNP-attribútuma.
+> 4. `kInputLevelDbu` ideiglenes értéke 8,4 helyett **9,1**: a TAC5242 egyvégű bemenete kb. 5 kΩ, ezzel a PAD −6,9 dB.
+> 5. A puffer és a konverter vágása közti tartalék csak kb. 1 dB (12. fejezet, 7. pont).
+> 6. A referencia-netlista a repóban: `tools/ref-4ab84df.net`. A B. függelék `run.py`-ja a `models.inc`-et a saját mappájából olvassa.
 
 ---
 
@@ -59,7 +67,7 @@ Gitár ─► [Pedál: bemeneti puffer ─► PAD ─► Seed3 ADC ─► NAM A2
 - Repó: https://github.com/tone-3000/t3k-diy-pedal (MIT). A hardver a `hardware/pcb/` mappában van: KiCad 10 projekt (`nam-pedal-diy.kicad_pro/.kicad_sch/.kicad_pcb`), saját könyvtár (`prj_lib.kicad_sym`, `prj_lib.pretty/`), 4 rétegű, 1,6 mm-es, csak furatszerelt NYÁK.
 - A firmware a `t3k_pedal.cpp` és a `t3k_pedal.h` fájlokban van. Az A2-Lite motor a `nam-a2-engine/` almodulban, a konvolúció a `daisyConvol/`-ban.
 - **A referencia analóg része, és amit kifogásolunk benne:**
-  - **Bemenet:** `IN → C2 1µ → R1 1k → (C1 100p a földre) → R2/R3 1M–1M osztó +5V-ról (2,5 V) → U1A TL072 követő → RV7 10k trimmer → Seed3 AUDIO_IN_1 (16. láb)`.
+  - **Bemenet:** `IN → (C1 100p a földre) → C2 1µ → R1 1k → R2/R3 1M–1M osztó +5V-ról (2,5 V) → U1A TL072 követő → RV7 10k trimmer → Seed3 AUDIO_IN_1 (16. láb)`.
     - A bemeneti impedancia ≈ 500 kΩ (R2∥R3).
     - A TL072 +5 V-ról megy, és a firmware saját kommentje szerint kb. ±1 V csúcsnál (≈ −1 dBu) vág, 3 dB-lel a konverter végkitérése alatt.
     - A klasszikus TL072 közös módusú bemenete csak a negatív sín +4 V-tól garantált, ezért 5 V-os tápon a specifikáción kívül működik.
@@ -82,6 +90,7 @@ Gitár ─► [Pedál: bemeneti puffer ─► PAD ─► Seed3 ADC ─► NAM A2
 | 7 | C5: 1µ → **2µ2** fólia | A Laney végfok bemeneti impedanciája ismeretlen. 22k-val számolva 20 Hz-en is csak −0,2 dB. |
 | 8 | **Új, opcionális:** R18 3k3 soros + C14 1n5 a földre a Seed3 kimenete után (DNP) | Aluláteresztő kb. 32 kHz-en a DAC magas frekvenciás zaja ellen, ha szükség lenne rá. Ha nincs beültetve, R18 helyére 0 Ω vagy átkötés kerül, C14 üres marad. |
 | 9 | Minden más (kezelőszervek, LED-ek, jackek, DC aljzat, Seed3 lábkiosztás) **változatlan** | Firmware-kompatibilitás. |
+| 10 | C1 100p: `IN` (C2 előtt) → **`U1A_INP` – `GND`** (R1 után) | R1-gyel 1,6 MHz-es RF-aluláteresztőt alkot (7. fejezet). *(Errata.)* |
 
 ---
 
@@ -169,12 +178,13 @@ Footprintek: ahol nincs más megadva, a referencia footprintjei. Ellenállás: `
 | A1 | Daisy Seed3 | `Module:Electrosmith_Daisy_Seed`, 2 × 20 tűs magas hüvelysor | változatlan |
 | U1 | **TLC2272** (TLC2272ACP vagy CP, DIP-8) | PDIP8 + precíziós aljzat | módosult |
 | D1 | 1N5817 | DO-41 | változatlan |
-| C1 | 100p C0G kerámia | `C_Disc_D3.0mm_W1.6mm_P2.50mm` | változatlan |
+| C1 | 100p C0G kerámia | `C_Disc_D3.0mm_W1.6mm_P2.50mm` | módosult (bekötés) |
 | C2 | **100n** fólia 63V | C_Rect P5 | módosult |
 | C3, C10, C11 | 100µ / 25V elko | CP_Radial | változatlan |
 | C4 | 1µ fólia 63V | C_Rect P5 | változatlan |
 | C5 | **2µ2** fólia 63V | C_Rect P5, **a beszerzett alkatrész szélessége szerint** (gyakran W3.5–4.5 mm) | módosult |
-| C6, C9 | 100n fólia | C_Rect P5 | változatlan |
+| C6 | 100n fólia | C_Rect P5 | változatlan |
+| C9 | 100n fólia | C_Rect P5; most `VCC` – `GND`, az U1 8. lábánál | módosult (bekötés) |
 | C12 | **10µ / 25V elko** | CP_Radial; + az U1A felé | új |
 | C14 | **1n5** fólia vagy C0G | C_Rect P5, **DNP** | új |
 | C15 | **47µ / 25V elko** | CP_Radial | új |
@@ -228,7 +238,7 @@ Beszerzés Magyarországon: passzív alkatrészek Hestore/Lomex/TME, TLC2272 TME
 
 Fájl: `t3k_pedal.h`.
 
-1. `constexpr float kInputLevelDbu = 2.2f;` → **`8.4f`** (ideiglenes érték, a kalibrálás után a mért értékre cseréld, lásd 11. fejezet).
+1. `constexpr float kInputLevelDbu = 2.2f;` → **`9.1f`** (errata: eredetileg 8.4f; a TAC5242 kb. 5 kΩ-os bemenetével a PAD −6,9 dB. Ideiglenes érték, a kalibrálás után a mért értékre cseréld, lásd 11. fejezet).
 2. `kOutputLevelDbu = 2.2f` **változatlan**, mert a kimeneti út egységnyi erősítésű.
 3. Írd át a konstans fölötti levezetést (Derivation) az új jelútra:
    ```
@@ -254,7 +264,7 @@ Fájl: `t3k_pedal.h`.
 
 **Lépések:**
 1. Ág létrehozása, majd az **eredeti** netlista exportja összevetéshez:
-   `kicad-cli sch export netlist --format kicadsexpr -o /tmp/ref.net hardware/pcb/nam-pedal-diy.kicad_sch`
+   `kicad-cli sch export netlist --format kicadsexpr -o tools/ref-4ab84df.net hardware/pcb/nam-pedal-diy.kicad_sch` (a repóban már megvan)
 2. A `.kicad_sch` szerkesztése. A KiCad 10 fájlformátuma S-kifejezés (`version 20260306`).
    - **Javasolt mód:** szövegszerkesztés helyett Python-szkript, ami a meglévő szimbólumok értékét és bekötését módosítja, és új szimbólumpéldányokat ad hozzá a projektkönyvtárból vagy a KiCad alapkönyvtárából.
    - Új UUID-k kellenek, és a referenciák nem ütközhetnek.
@@ -288,7 +298,7 @@ Fájl: `t3k_pedal.h`.
 2. A netlista-összevetés (`tools/check_netlist.py`) hibátlanul lefut:
    - Az A. függelék minden alkatrészének minden lába pontosan a megadott hálón van. A kétlábú, polaritás nélküli alkatrészeknél a sorrend mindegy.
    - A spec hálónevei és a KiCad hálói között egy-egy értelmű megfeleltetés van. A nevesített hálók (`GND`, `VCC`, `VREF`, `IN`, `IN_DSY`, `OUT_DSY`, `OUT`, `DSY_VIN`, `+3.3VA` stb.) neve is egyezik.
-   - A „változatlan” listában szereplő alkatrészek bekötése azonos a `/tmp/ref.net` szerintivel.
+   - A „változatlan” listában szereplő alkatrészek bekötése azonos a `tools/ref-4ab84df.net` szerintivel.
    - `R3`, `R6`, `RV7`, `U2`, `C7`, `C8` nem létezik, és nincs `+5V` háló.
 3. BOM: a 6. fejezettel egyezik, C14 DNP-ként jelölve.
 4. Firmware: lefordul, és a `kInputLevelDbu` értéke és kommentje a 8. fejezet szerinti.
@@ -323,6 +333,7 @@ Fájl: `t3k_pedal.h`.
 3. **Bekapcsolási lökés:** minden egytápos pedálra jellemző. A dokumentáció része a „pedál előbb, végfok utána” szabály. Ha zavaró, v1.2-ben jöhet egy kimeneti némítás (JFET/relé).
 4. **Opcionális bemeneti lehúzó ellenállás:** R22 (2,2M) a jack felőli oldalon a földre, R2 2,2M-ra emelve. Így a bemeneti impedancia ≈ 1,1 MΩ marad, és a jack DC-szintje definiált. A szimuláció nem mutatott szükséget rá, ezért nincs benne.
 5. **TLC2272 beszerzés:** ha nem kapható, lásd a tartalék op-ampot a 6. fejezetben.
+7. **Kicsi kivezérlési tartalék (errata):** JP1 zárva a konverter a jacken 2,9–3,1 V csúcsnál vág, a puffer 3,5 V csúcsig tiszta. A tartalék tehát csak kb. 1 dB. Ha a Seed3 bemeneti impedanciája 5 kΩ-nál kisebbnek bizonyul, a PAD erősebb, és a puffer vághat előbb. A kalibráláskor (11. fejezet) ezt is nézd meg.
 6. **Később, külön specifikációban:**
    - Zengető, delay és moduláció a firmware-ben (DaisySP; egy capture a Seed3 processzorának kb. 40%-át foglalja).
    - A NAM-blokk után a térhatású effektek.
@@ -362,9 +373,9 @@ Az összevető szkript (`tools/check_netlist.py`) algoritmusa:
 3. Minden spec-alkatrészre és lábra kérd le a KiCad-hálót. A `two` típusnál a két KiCad-háló halmaza feleljen meg a két spec-hálónak.
 4. Építs `spec_net → kicad_net` leképezést. Hiba, ha egy spec-hálóhoz több KiCad-háló tartozik, vagy két spec-háló ugyanarra a KiCad-hálóra esik.
 5. A `named_nets` hálók KiCad-neve egyezzen (a vezető `/` hierarchiajelet hagyd figyelmen kívül).
-6. Az `unchanged` alkatrészek minden lábának hálója, a hálók nevével együtt, egyezzen a `/tmp/ref.net`-tel. A belső hálóknál elég, ha ugyanazokhoz a lábakhoz csatlakoznak.
+6. Az `unchanged` alkatrészek minden lábának hálója, a hálók nevével együtt, egyezzen a `tools/ref-4ab84df.net`-tel. A belső hálóknál elég, ha ugyanazokhoz a lábakhoz csatlakoznak.
 7. A `removed` alkatrészek és a `forbidden_nets` ne létezzenek.
-8. A `values` mező a Value-mezővel egyezzen (kis- és nagybetű, valamint µ és u közti különbség nem számít).
+8. A `values` mező a Value-mezővel egyezzen (kis- és nagybetű, valamint µ és u közti különbség nem számít). A `values`-ban nem szereplő alkatrészek értéke a referencia-netlistáéval egyezzen. A DNP a KiCad DNP-attribútuma; a `dnp` listában szereplők legyenek DNP-k, más ne.
 
 ```json
 {
@@ -608,13 +619,10 @@ Az összevető szkript (`tools/check_netlist.py`) algoritmusa:
  },
  "values": {
   "D1": "1N5817",
-  "C3": "100u/25V",
   "C6": "100n",
   "C9": "100n",
   "R4": "3R3",
-  "C10": "100u/25V",
   "R9": "3R3",
-  "C11": "100u/25V",
   "R19": "120k",
   "R20": "100k",
   "C15": "47u/25V",
@@ -627,17 +635,19 @@ Az összevető szkript (`tools/check_netlist.py`) algoritmusa:
   "C12": "10u/25V",
   "R16": "1k",
   "R17": "1k",
-  "JP1": "Jumper_2",
+  "JP1": "Jumper_2_Open",
   "R21": "100k",
   "R18": "3k3",
-  "C14": "1n5 DNP",
+  "C14": "1n5",
   "C4": "1u",
   "R5": "1M",
   "R7": "100R",
   "C5": "2u2",
-  "R8": "100k",
-  "A1": "Daisy Seed3"
+  "R8": "100k"
  },
+ "dnp": [
+  "C14"
+ ],
  "unchanged": [
   "J2",
   "J3",
@@ -710,11 +720,12 @@ Rq vdd vss 4k
 `run.py`:
 ```python
 """ngspice checks for the Daisy NAM pedal analog path (v1 and v1.1 variants)."""
+import os
 import re
 import subprocess
 import sys
 
-MODELS = open('/home/claude/sch/sim/models.inc').read()
+MODELS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'models.inc')).read()
 
 
 def circuit(rb='1Meg', rpd=None, pad=True, rin='30k', r18='0.01', c14=None,
