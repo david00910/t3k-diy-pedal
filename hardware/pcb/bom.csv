@@ -2,7 +2,7 @@ Reference,Qty,Value,Footprint,Datasheet,URL,Alternative URL,Price per unit
 A1,1,Electrosmith_Daisy_Seed_Rev4,Module:Electrosmith_Daisy_Seed,https://static1.squarespace.com/static/58d03fdc1b10e3bf442567b8/t/6227e6236f02fb68d1577146/1646781988478/Daisy_Seed_datasheet_v1.0.3.pdf,https://daisy.audio/products/seed3,,$29.99
 C1,1,100p,Capacitor_THT:C_Disc_D3.0mm_W1.6mm_P2.50mm,,https://www.taydaelectronics.com/10-x-100pf-50v-ceramic-disc-capacitor-pkg-of-10.html,,0.01 (pack of 10)
 C4,1,1u,Capacitor_THT:C_Rect_L7.2mm_W2.5mm_P5.00mm,,https://www.taydaelectronics.com/1uf-63v-5-kemet-polyester-film-box-type-capacitor.html,,$0.21
-C5,1,2u2,Capacitor_THT:C_Rect_L7.2mm_W2.5mm_P5.00mm,,https://www.taydaelectronics.com/wima-mks2-2-2-uf-63v-10-polyester-film-box-type-capacitor.html,,
+C5,1,2u2 (max 10 mm tall; see docs/PCB-REVIEW.md),Capacitor_THT:C_Rect_L7.2mm_W2.5mm_P5.00mm,,,,
 "C3,C10,C11",3,100u/25V,Capacitor_THT:CP_Radial_D5.0mm_P2.00mm,,https://www.taydaelectronics.com/100uf-25v-105c-jrb-radial-electrolytic-capacitor-6-3x11mm.html,,$0.03
 "C2,C6,C9,C16",4,100n,Capacitor_THT:C_Rect_L7.2mm_W2.5mm_P5.00mm,,https://www.taydaelectronics.com/100nf-63v-5-polyester-film-box-type-capacitor-faratronic.html,,$0.07
 C12,1,10u/25V,Capacitor_THT:CP_Radial_D5.0mm_P2.00mm,,https://www.taydaelectronics.com/10uf-25v-105c-jrb-radial-electrolytic-capacitor-5x11mm.html,,$0.02
